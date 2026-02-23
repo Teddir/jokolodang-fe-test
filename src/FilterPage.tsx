@@ -1,11 +1,6 @@
 import React, { useMemo } from 'react';
 import { useLoaderData, useSearchParams } from 'react-router-dom';
 
-// Import JSON data directly for better compatibility and simplicity
-import provincesData from '../dummydata/provinces.json';
-import regenciesData from '../dummydata/regencies.json';
-import districtsData from '../dummydata/districts.json';
-
 // === TYPES ===
 interface Province {
   id: number;
@@ -31,13 +26,20 @@ interface LoaderData {
 }
 
 // === LOADER ===
-// This function returns the data required for the page.
-export function loader(): LoaderData {
-  return {
-    provinces: provincesData as Province[],
-    regencies: regenciesData as Regency[],
-    districts: districtsData as District[]
-  };
+// This function fetches the data required for the page from the public directory.
+export async function loader(): Promise<LoaderData> {
+  try {
+    const response = await fetch('/data/indonesia_regions.json');
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error("Could not fetch region data:", error);
+    // Return empty arrays as fallback to prevent app crash
+    return { provinces: [], regencies: [], districts: [] };
+  }
 }
 
 // === COMPONENT ===
